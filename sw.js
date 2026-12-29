@@ -1,6 +1,6 @@
 // CHANGE THIS NUMBER EVERY TIME YOU PUBLISH A CHANGE.
 // Phones only notice an update when it changes, e.g. '1.0.0' to '1.0.1'.
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 
 // Every file the app needs offline. Add new files here too.
 const FILES = [

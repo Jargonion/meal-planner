@@ -413,13 +413,20 @@ async function chooseShop() {
     render();
     return openShopEditor(null);
   }
-  await save(() => [['put', 'meta', { ...savedShops(), current: value }]]);
+  if (!await save(() => [['put', 'meta', { ...savedShops(), current: value }]])) return;
   render();
+  showOrder();
 }
 
-function openShopEditor(shop) {
+// Many lists start with the same section, so say what the order is now.
+function showOrder() {
+  const sections = currentList().groups.map((g) => g.section);
+  if (sections.length > 1) toast(`${currentShop()?.name ?? 'Standard order'}: ${sections.join(' → ')}`);
+}
+
+function openShopEditor(shop, draft) {
   const dialog = $('shop-editor');
-  const name = h('input', { id: 'shop-name', type: 'text', value: shop?.name ?? '', maxLength: 60, autocomplete: 'off', autocapitalize: 'words' });
+  const name = h('input', { id: 'shop-name', type: 'text', value: draft?.name ?? shop?.name ?? '', maxLength: 60, autocomplete: 'off', autocapitalize: 'words' });
   const error = h('p', { className: 'field-error', role: 'alert', hidden: true }, 'Give the supermarket a name.');
   const status = h('p', { className: 'sr', role: 'status' });
   const list = h('ol', { className: 'items pick order' });
@@ -430,7 +437,7 @@ function openShopEditor(shop) {
   const swapDown = (row) => row.nextElementSibling && list.insertBefore(row.nextElementSibling, row);
   const middle = (el) => { const box = el.getBoundingClientRect(); return box.top + box.height / 2; };
 
-  for (const section of fullOrder(shop?.order ?? currentShop()?.order)) {
+  for (const section of fullOrder(draft?.order ?? shop?.order ?? currentShop()?.order)) {
     const row = h('li');
     row.dataset.section = section;
     const handle = h('span', { className: 'handle', 'aria-hidden': 'true' }, '⠿');
@@ -459,17 +466,22 @@ function openShopEditor(shop) {
     list.append(row);
   }
 
+  const read = () => ({ name: name.value, order: [...list.children].map((row) => row.dataset.section) });
+  const original = JSON.stringify(read());
+  let finished = false;
+
   const submit = async () => {
     error.hidden = !!tidy(name.value);
     name.setAttribute('aria-invalid', String(!error.hidden));
     if (!error.hidden) return name.focus();
-    const record = { id: shop?.id ?? newId(), name: tidy(name.value), order: [...list.children].map((row) => row.dataset.section) };
+    const record = { id: shop?.id ?? newId(), name: tidy(name.value), order: read().order };
     const ok = await save(() => {
       const shops = savedShops();
       const exists = shops.list.some((s) => s.id === record.id);
       return [['put', 'meta', { ...shops, current: record.id, list: exists ? shops.list.map((s) => (s.id === record.id ? record : s)) : [...shops.list, record] }]];
     });
     if (!ok) return;
+    finished = true;
     dialog.close();
     render();
     toast(`Saved ${record.name}`);
@@ -477,6 +489,7 @@ function openShopEditor(shop) {
   const remove = async () => {
     const before = savedShops();
     if (!await save(() => [['put', 'meta', { ...savedShops(), current: '', list: savedShops().list.filter((s) => s.id !== shop.id) }]])) return;
+    finished = true;
     dialog.close();
     render();
     toast(`Deleted ${shop.name}`, () => restore([['put', 'meta', before]]));
@@ -494,6 +507,10 @@ function openShopEditor(shop) {
       shop && h('button', { type: 'button', className: 'btn danger', onclick: remove }, 'Delete'),
       h('button', { type: 'button', className: 'btn alt', onclick: () => dialog.close() }, 'Cancel'),
       h('button', { type: 'button', className: 'btn', onclick: submit }, 'Save')));
+  dialog.onclose = () => {
+    const now = read();
+    if (!finished && (draft || JSON.stringify(now) !== original)) toast('New order not saved', () => openShopEditor(shop, now));
+  };
   openDialog(dialog);
   dialog.scrollTop = 0;
 }
