@@ -47,16 +47,16 @@ export const SECTIONS = [
 
 // Common items: used for suggestions, and to fill in the usual unit and section.
 const CATALOGUE_TEXT = {
-  'Fruit & veg': 'Onion:each, Red onion:each, Spring onion:bunch, Garlic:clove, Fresh ginger:g, Red capsicum:each, Green capsicum:each, Courgette:each, Eggplant:each, Carrot:each, Broccoli:each, Cauliflower:each, Red cabbage:g, Green cabbage:g, Bok choy:bunch, Spinach:g, Silverbeet:bunch, Kale:bunch, Lettuce:each, Cucumber:each, Tomato:each, Cherry tomatoes:g, Avocado:each, Kūmara:g, Potato:g, Pumpkin:g, Button mushrooms:g, Shiitake mushrooms:g, Mung bean sprouts:g, Green beans:g, Snow peas:g, Corn cob:each, Celery:bunch, Beetroot:each, Leek:each, Red chilli:each, Jalapeño:each, Lime:each, Lemon:each, Coriander:bunch, Mint:bunch, Thai basil:bunch, Parsley:bunch, Banana:each, Apple:each',
-  'Bakery': 'Corn tortillas:packet, Flour tortillas:packet, Bread:each',
+  'Fruit & veg': 'Onion:each, Red onion:each, Spring onion:bunch, Garlic:clove, Fresh ginger:g, Red capsicum:each, Green capsicum:each, Courgette:each, Eggplant:each, Carrot:each, Broccoli:each, Cauliflower:each, Red cabbage:g, Green cabbage:g, Bok choy:bunch, Spinach:g, Silverbeet:bunch, Kale:bunch, Lettuce:each, Cucumber:each, Tomato:each, Cherry tomatoes:g, Avocado:each, Kūmara:g, Potato:g, Pumpkin:g, Button mushrooms:g, Shiitake mushrooms:g, Mung bean sprouts:g, Green beans:g, Snow peas:g, Corn cob:each, Celery:bunch, Beetroot:each, Leek:each, Red chilli:each, Jalapeño:each, Lime:each, Lemon:each, Coriander:bunch, Mint:bunch, Thai basil:bunch, Parsley:bunch, Banana:each, Apple:each, Butternut squash:each, Kohlrabi:each, Salad greens:packet, Coleslaw mix:packet, Fresh basil:bunch, Rosemary:bunch',
+  'Bakery': 'Corn tortillas:packet, Flour tortillas:packet, Bread:each, Baguette:each, Bread rolls:each',
   'Chilled': 'Firm tofu:g, Silken tofu:g, Vegan kimchi:g, Coconut yoghurt:g, Tempeh:g, Hummus:g, Oat milk:L, Soy milk:L',
-  'Tins & jars': 'Black beans:tin, Kidney beans:tin, Pinto beans:tin, Chickpeas:tin, Chopped tomatoes:tin, Corn kernels:tin, Coconut milk:tin, Tomato paste:tbsp, Tomato salsa:jar, Chipotle chillies in adobo:tbsp, Pickled jalapeños:tbsp, Bamboo shoots:tin',
-  'Rice, noodles & grains': 'Jasmine rice:g, Basmati rice:g, Brown rice:g, Sushi rice:g, Flat rice noodles:g, Rice vermicelli:g, Udon noodles:g, Egg-free ramen noodles:g, Quinoa:g, Red lentils:g, Brown lentils:g, Rolled oats:g, Pasta:g',
-  'Sauces & oils': 'Olive oil:tbsp, Neutral oil:tbsp, Sesame oil:tsp, Soy sauce:tbsp, Rice vinegar:tbsp, Tamarind paste:tbsp, White miso paste:tbsp, Vegan red curry paste:tbsp, Chilli bean paste:tbsp, Gochujang:tbsp, Sriracha:tbsp, Hoisin sauce:tbsp, Maple syrup:tbsp, Peanut butter:tbsp, Tahini:tbsp',
-  'Herbs & spices': 'Ground cumin:tsp, Cumin seeds:tsp, Ground coriander:tsp, Smoked paprika:tsp, Chilli powder:tsp, Chilli flakes:tsp, Dried oregano:tsp, Ground turmeric:tsp, Garam masala:tsp, Curry powder:tsp, Mustard seeds:tsp, Ground cinnamon:tsp, Sichuan pepper:tsp, Black pepper:tsp, Salt:tsp, Vegetable stock powder:tsp, Nori sheets:packet',
-  'Baking & nuts': 'Cornflour:tbsp, Plain flour:g, Brown sugar:tbsp, Sugar:g, Roasted peanuts:g, Cashews:g, Sesame seeds:tbsp, Pumpkin seeds:g, Dark chocolate:block',
+  'Tins & jars': 'Black beans:tin, Kidney beans:tin, Pinto beans:tin, Chickpeas:tin, Chopped tomatoes:tin, Corn kernels:tin, Coconut milk:tin, Tomato paste:tbsp, Tomato salsa:jar, Chipotle chillies in adobo:tbsp, Pickled jalapeños:tbsp, Bamboo shoots:tin, Banana blossom:tin, Pineapple pieces:tin, Coconut cream:tin, Tinned brown lentils:tin, Tinned cherry tomatoes:tin, Dill pickles:jar, Pasta sauce:jar, Sundried tomatoes:g',
+  'Rice, noodles & grains': 'Jasmine rice:g, Basmati rice:g, Brown rice:g, Sushi rice:g, Flat rice noodles:g, Rice vermicelli:g, Udon noodles:g, Egg-free ramen noodles:g, Quinoa:g, Red lentils:g, Brown lentils:g, Rolled oats:g, Pasta:g, Arborio rice:g, Couscous:g, Egg-free instant ramen:packet, Microwave brown rice and quinoa:packet',
+  'Sauces & oils': 'Olive oil:tbsp, Neutral oil:tbsp, Sesame oil:tsp, Soy sauce:tbsp, Rice vinegar:tbsp, Tamarind paste:tbsp, White miso paste:tbsp, Vegan red curry paste:tbsp, Chilli bean paste:tbsp, Gochujang:tbsp, Sriracha:tbsp, Hoisin sauce:tbsp, Maple syrup:tbsp, Peanut butter:tbsp, Tahini:tbsp, Vegan aioli:tbsp, Vegan mayonnaise:tbsp, Sweet chilli sauce:tbsp, Dijon mustard:tsp, Vegan sundried tomato pesto:tbsp',
+  'Herbs & spices': 'Ground cumin:tsp, Cumin seeds:tsp, Ground coriander:tsp, Smoked paprika:tsp, Chilli powder:tsp, Chilli flakes:tsp, Dried oregano:tsp, Ground turmeric:tsp, Garam masala:tsp, Curry powder:tsp, Mustard seeds:tsp, Ground cinnamon:tsp, Sichuan pepper:tsp, Black pepper:tsp, Salt:tsp, Vegetable stock powder:tsp, Nori sheets:packet, Dried dill:tsp, Garlic pepper:tsp, Onion powder:tsp, Everything bagel seasoning:tsp',
+  'Baking & nuts': 'Cornflour:tbsp, Plain flour:g, Brown sugar:tbsp, Sugar:g, Roasted peanuts:g, Cashews:g, Sesame seeds:tbsp, Pumpkin seeds:g, Dark chocolate:block, Almonds:g, Pine nuts:g, Dried cranberries:g, Chickpea flour:g, Panko breadcrumbs:g, Baking powder:tsp',
   'Snacks': 'Corn chips:packet, Rice crackers:packet',
-  'Frozen': 'Frozen peas:g, Frozen edamame beans:g, Frozen corn:g, Frozen berries:g',
+  'Frozen': 'Frozen peas:g, Frozen edamame beans:g, Frozen corn:g, Frozen berries:g, Frozen spinach:g',
   'Drinks': 'Coffee:packet, Tea bags:packet, Orange juice:L',
   'Household': 'Toilet paper:packet, Paper towels:packet, Dishwashing liquid:bottle, Laundry powder:packet, Rubbish bags:packet, Baking paper:packet, Tinfoil:packet, Soap:packet, Shampoo:bottle, Toothpaste:each, Tissues:packet',
 };
@@ -114,14 +114,73 @@ const STARTERS = [
     'Mix the juice of 2 limes, the soy sauce, sugar, crushed garlic, sliced chilli and 4 tbsp water. Spoon a third over the sliced tofu and leave for 10 minutes.\nSoak or cook the vermicelli as the packet says, then rinse in cold water.\nFry the tofu in the oil until browned.\nShred the lettuce and cut the cucumber and carrot into matchsticks.\nPile everything into bowls with the herbs, pour over the dressing and top with peanuts and lime.'],
 ];
 
-export function starterMeals() {
-  const sections = new Map(CATALOGUE.map((c) => [c.name, c.section]));
-  return STARTERS.map(([name, cuisine, minutes, servings, ingredients, method], i) => ({
-    id: `starter-${i + 1}`,
+// Extra meals. The app offers to add these, and only does so if you tap Add.
+// To offer another set later, change EXTRA_MEALS_ID as well as the list.
+export const EXTRA_MEALS_ID = 'extra-1';
+const EXTRA_MEALS = [
+  ['Onion toast with tomato and tofu soup', 'Comfort food', 50, 4,
+    'Baguette|1|each; Onion|3|each; Plain flour|60|g; Soy milk|0.1|L; Smoked paprika|2|tsp; Ground cumin|1|tsp; Neutral oil|4|tbsp; Garlic|4|clove; Carrot|2|each; Celery|0.5|bunch; Potato|200|g; Tinned cherry tomatoes|1|tin; Tomato paste|2|tbsp; Silken tofu|300|g; Parsley|0.5|bunch; Fresh basil|0.5|bunch; Sugar|5|g; Vegetable stock powder|3|tsp',
+    'Chop 1 onion, the carrots, celery and potato. Soften in 1 tbsp of the oil for 10 minutes, then add the garlic, tomato paste and half the paprika for 1 minute.\nAdd the tomatoes, stock powder, sugar and 900 ml water. Simmer for 20 minutes.\nAdd the tofu and herbs and blend until smooth. Season to taste.\nFinely dice the other 2 onions. Mix with the flour, soy milk, cumin, the rest of the paprika and a pinch of salt to make a thick paste.\nSlice the baguette and press the onion mix onto one side. Fry onion side down in the rest of the oil until golden, then turn briefly.\nServe the toast with the soup.'],
+  ['Tempeh pasta bake with roast squash', 'Italian', 60, 4,
+    'Tempeh|250|g; Pasta|350|g; Pasta sauce|1|jar; Cherry tomatoes|250|g; Silverbeet|1|bunch; Onion|1|each; Garlic|4|clove; Butternut squash|1|each; Olive oil|4|tbsp; Frozen peas|200|g; Cashews|40|g; Lemon|0.5|each',
+    'Heat the oven to 200°C. Slice the squash, toss with 1 tbsp of the oil and roast for 35 to 40 minutes.\nCook the pasta until nearly done, then drain.\nCrumble the tempeh and fry in 1 tbsp of the oil with the chopped onion until browned. Add 3 of the garlic cloves for 1 minute.\nAdd the tomatoes, pasta sauce and shredded silverbeet and cook until wilted. Mix with the pasta and bake for 20 minutes.\nThaw the peas in hot water and drain. Blend with the cashews, lemon juice, the last garlic clove and the rest of the oil. If you have fresh carrot tops, add a handful.\nServe the bake with the squash and pea pesto.'],
+  ['Banana blossom tacos', 'Mexican', 40, 4,
+    'Banana blossom|2|tin; Plain flour|200|g; Baking powder|1|tsp; Nori sheets|1|packet; Dried dill|2|tsp; Dill pickles|1|jar; Flour tortillas|1|packet; Lettuce|1|each; Tomato|2|each; Red capsicum|1|each; Red onion|1|each; Corn kernels|1|tin; Vegan aioli|6|tbsp; Neutral oil|6|tbsp',
+    'Drain the banana blossom, press out the water and pat dry.\nCrumble 2 nori sheets and mix with 50 g of the flour, the dill and a pinch of salt. Coat the banana blossom.\nWhisk the rest of the flour with the baking powder, 4 tbsp of juice from the pickle jar and about 160 ml cold water to make a smooth batter.\nDip the pieces in the batter and shallow-fry until deep golden on both sides. Drain on a paper towel.\nWarm the tortillas. Fill with shredded lettuce, chopped tomato, capsicum, red onion, corn, sliced pickles, the banana blossom and aioli.'],
+  ['Pineapple tofu', 'Chinese', 25, 4,
+    'Firm tofu|500|g; Pineapple pieces|1|tin; Red capsicum|2|each; Red onion|1|each; Cornflour|5|tbsp; Sesame oil|6|tsp; Soy sauce|3|tbsp; Sweet chilli sauce|4|tbsp; Spring onion|1|bunch; Salad greens|1|packet',
+    'Cube the tofu and toss in 4 tbsp of the cornflour. Fry in 4 tsp of the sesame oil until crisp, then set aside.\nMix the pineapple juice from the tin with the soy sauce, sweet chilli sauce and the rest of the cornflour.\nStir-fry the capsicum and red onion in the rest of the sesame oil for 4 minutes.\nAdd the pineapple and sauce and bubble until thick. Toss the tofu through.\nTop with spring onion and serve with the salad greens.'],
+  ['Broccoli and cauliflower salad', 'Salads & bowls', 20, 4,
+    'Broccoli|1|each; Cauliflower|0.5|each; Cherry tomatoes|250|g; Red onion|0.5|each; Avocado|2|each; Almonds|60|g; Pumpkin seeds|40|g; Dried cranberries|50|g; Vegan aioli|5|tbsp; Lemon|1|each; Dijon mustard|1|tsp',
+    'Cut the broccoli and cauliflower into small florets. Boil for 2 minutes, cool in cold water and drain well.\nMix the aioli, mustard and lemon juice to taste.\nToss the florets with the halved tomatoes, finely sliced onion, almonds, pumpkin seeds, cranberries and dressing.\nTop with the avocado.'],
+  ['Curried lentils with cauliflower and squash', 'Indian', 40, 4,
+    'Tinned brown lentils|2|tin; Cauliflower|0.5|each; Butternut squash|0.5|each; Onion|1|each; Garlic|4|clove; Frozen spinach|200|g; Coconut cream|1|tin; Curry powder|2|tbsp; Ground cumin|1|tsp; Vegetable stock powder|3|tsp; Neutral oil|2|tbsp',
+    'Cook the chopped onion, cauliflower florets and cubed squash in the oil for 8 minutes.\nAdd the garlic, curry powder and cumin for 1 minute.\nAdd the stock powder and 700 ml water. Bring to the boil and simmer for 12 minutes, until the squash is soft.\nAdd the drained lentils and frozen spinach and cook for 5 minutes.\nStir in the coconut cream and season to taste.'],
+  ['Quick vege ramen with tofu', 'Japanese', 20, 4,
+    'Egg-free instant ramen|4|packet; Firm tofu|300|g; Carrot|2|each; Courgette|1|each; Broccoli|1|each; Corn kernels|1|tin; Green cabbage|200|g; Coleslaw mix|1|packet; Neutral oil|1|tbsp',
+    'Slice the tofu and fry in the oil until golden.\nBring the water for the noodles to the boil with their flavour sachets. Add the thinly sliced carrot and broccoli for 3 minutes.\nAdd the courgette, cabbage, drained corn and noodles. Cook until the noodles are done.\nTop with the tofu and a handful of coleslaw for crunch.\nCheck the noodle flavour sachets are vegan.'],
+  ['Roast vege quinoa with tofu scramble', 'Salads & bowls', 45, 4,
+    'Quinoa|250|g; Red capsicum|2|each; Red cabbage|300|g; Red onion|1|each; Broccoli|1|each; Carrot|2|each; Firm tofu|400|g; Ground turmeric|1|tsp; Smoked paprika|1|tsp; Garlic|2|clove; Soy sauce|1|tbsp; Olive oil|4|tbsp',
+    'Heat the oven to 200°C. Cut up the vegetables, toss with 3 tbsp of the oil and roast for 30 minutes.\nCook the quinoa as the packet says.\nCrumble the tofu into the rest of the oil and fry for 5 minutes. Add the garlic, turmeric, paprika and soy sauce and cook for 3 minutes.\nServe the quinoa topped with the vegetables and tofu scramble.'],
+  ['Mashed chickpea salad with toasted tortilla', 'Salads & bowls', 15, 4,
+    'Chickpeas|2|tin; Cucumber|1|each; Red capsicum|1|each; Corn kernels|1|tin; Dill pickles|0.5|jar; Nori sheets|1|packet; Vegan aioli|5|tbsp; Lemon|1|each; Garlic pepper|1|tsp; Dried dill|2|tsp; Avocado|2|each; Flour tortillas|1|packet; Everything bagel seasoning|2|tsp',
+    'Drain the chickpeas and mash roughly.\nMix in the diced cucumber, capsicum and pickles, the drained corn and 2 crumbled nori sheets.\nStir through the aioli, lemon juice, garlic pepper and dill.\nLightly toast the tortillas.\nServe with sliced avocado and a sprinkle of bagel seasoning.'],
+  ['One-pot vege couscous with smoky tofu', 'Mediterranean', 30, 4,
+    'Couscous|250|g; Firm tofu|400|g; Onion|1|each; Garlic|3|clove; Cauliflower|0.5|each; Courgette|1|each; Red capsicum|1|each; Tomato|2|each; Green beans|150|g; Spinach|120|g; Vegetable stock powder|2|tsp; Ground cumin|2|tsp; Smoked paprika|2|tsp; Onion powder|1|tsp; Olive oil|3|tbsp; Vegan sundried tomato pesto|4|tbsp',
+    'Fry the chopped onion, cauliflower, courgette and capsicum in 2 tbsp of the oil for 8 minutes. Add the garlic and cumin for 1 minute.\nAdd the tomato, beans, stock powder and 350 ml water and bring to the boil. Simmer for 3 minutes.\nTurn off the heat. Stir in the spinach and couscous, cover and leave for 5 minutes, then fluff with a fork.\nSlice the tofu, rub with the paprika and onion powder, and fry in the rest of the oil until browned.\nServe with the tofu and a spoonful of pesto.'],
+  ['Creamy tomato chickpeas with kūmara mash', 'Comfort food', 45, 4,
+    'Chickpeas|2|tin; Cherry tomatoes|250|g; Sundried tomatoes|80|g; Onion|1|each; Garlic|4|clove; Tomato paste|2|tbsp; Coconut milk|1|tin; Dried oregano|1|tsp; Chilli flakes|0.5|tsp; Vegetable stock powder|1|tsp; Fresh basil|1|bunch; Olive oil|3|tbsp; Potato|400|g; Kūmara|400|g; Carrot|2|each',
+    'Peel and chop the potato, kūmara and carrot. Boil for 15 to 20 minutes until soft.\nSoften the chopped onion in 1 tbsp of the oil. Add the garlic, tomato paste, oregano and chilli flakes for 1 minute.\nAdd the cherry tomatoes, sliced sundried tomatoes, drained chickpeas, coconut milk and stock powder. Simmer for 12 minutes until thick.\nDrain the vegetables and mash with the rest of the oil and some salt.\nStir most of the basil through the chickpeas. Serve over the mash with the rest on top.'],
+  ['Easy roast vege salad', 'Salads & bowls', 45, 4,
+    'Broccoli|1|each; Beetroot|2|each; Carrot|3|each; Chickpeas|1|tin; Cucumber|1|each; Tomato|2|each; Red onion|0.5|each; Red capsicum|1|each; Microwave brown rice and quinoa|2|packet; Olive oil|2|tbsp; Sesame oil|3|tsp; Lime|2|each; Soy sauce|1|tbsp; Maple syrup|1|tbsp',
+    'Heat the oven to 200°C. Cut the beetroot and carrot into small wedges, toss with half the olive oil and roast for 20 minutes.\nAdd the broccoli, drained chickpeas and the rest of the olive oil. Roast for another 15 to 20 minutes.\nWhisk the sesame oil, lime juice, soy sauce and maple syrup.\nHeat the rice and quinoa.\nToss everything with the chopped cucumber, tomato, red onion, capsicum and dressing.\nRoast kūmara, courgette or a packet of vegan gnocchi are good additions.'],
+  ['Baked black bean tacos with corn and avocado salad', 'Mexican', 35, 4,
+    'Black beans|2|tin; Flour tortillas|1|packet; Ground cumin|2|tsp; Smoked paprika|2|tsp; Garlic|2|clove; Tomato paste|2|tbsp; Olive oil|2|tbsp; Corn kernels|1|tin; Avocado|2|each; Red capsicum|1|each; Red onion|1|each; Tomato|2|each; Cucumber|0.5|each; Lime|2|each',
+    'Heat the oven to 200°C.\nFry half the red onion in half the oil until soft. Add the garlic, spices and tomato paste for 1 minute, then the drained beans. Mash roughly.\nSpread the beans over half of each tortilla, fold and brush with the rest of the oil.\nBake for 15 minutes, turning once, until crisp.\nDice the avocado, capsicum, tomato, cucumber and the rest of the onion. Mix with the drained corn and lime juice, and serve with the tacos.'],
+  ['Tofu katsu rice bowl', 'Japanese', 40, 4,
+    'Firm tofu|500|g; Panko breadcrumbs|100|g; Chickpea flour|80|g; Sesame seeds|3|tbsp; Chilli powder|1|tsp; Sushi rice|300|g; Nori sheets|1|packet; Cucumber|1|each; Carrot|2|each; Red capsicum|1|each; Spring onion|1|bunch; Lettuce|0.5|each; Frozen edamame beans|200|g; Vegan mayonnaise|4|tbsp; Neutral oil|6|tbsp',
+    'Put the rice on to cook.\nWhisk the chickpea flour with about 120 ml water to make a batter. Mix the panko, sesame seeds, chilli powder and a pinch of salt.\nSlice the tofu, dip in the batter and press into the crumbs.\nShallow-fry in the oil until golden on both sides.\nCook the edamame and cut up the vegetables.\nServe the rice topped with everything, plus strips of nori and the mayonnaise.\nCheck the panko label is vegan.'],
+  ['Lentil ball subs', 'Italian', 50, 4,
+    'Tinned brown lentils|2|tin; Rolled oats|80|g; Onion|1|each; Garlic|3|clove; Tomato paste|2|tbsp; Dried oregano|2|tsp; Smoked paprika|1|tsp; Soy sauce|1|tbsp; Pasta sauce|1|jar; Bread rolls|4|each; Dill pickles|0.5|jar; Lettuce|0.5|each; Vegan aioli|4|tbsp; Olive oil|3|tbsp',
+    'Heat the oven to 200°C. Soften the finely chopped onion in 1 tbsp of the oil, then add the garlic for 1 minute.\nDrain the lentils well. Pulse with the onion, oats, tomato paste, oregano, paprika and soy sauce until the mix holds together. Rest for 10 minutes.\nRoll into about 20 balls, brush with the rest of the oil and bake for 25 minutes, turning once.\nWarm the pasta sauce and stir the balls through gently.\nFill the rolls with lettuce, lentil balls, sliced pickles and aioli.'],
+  ['Roast kohlrabi with kūmara, slaw and pea pesto', 'Comfort food', 50, 4,
+    'Kohlrabi|2|each; Kūmara|800|g; Coleslaw mix|1|packet; Cucumber|0.5|each; Vegan aioli|5|tbsp; Frozen peas|200|g; Cashews|40|g; Spinach|60|g; Mint|0.5|bunch; Garlic|1|clove; Lemon|0.5|each; Olive oil|6|tbsp',
+    'Heat the oven to 200°C. Peel and slice the kohlrabi and slice the kūmara. Toss with 3 tbsp of the oil and some salt.\nRoast for 35 to 40 minutes, turning once, until browned.\nThaw the peas in hot water and drain. Blend with the cashews, spinach, mint, garlic, lemon juice and the rest of the oil.\nMix the coleslaw with the aioli and top with cucumber sticks.\nServe together, with the pesto on the kūmara.'],
+  ['Leek, mushroom and broccoli risotto with pea pesto', 'Italian', 50, 4,
+    'Arborio rice|320|g; Leek|1|each; Button mushrooms|300|g; Broccoli|1|each; Garlic|4|clove; Vegetable stock powder|4|tsp; White miso paste|1|tbsp; Rosemary|0.25|bunch; Lemon|1|each; Garlic pepper|1|tsp; Olive oil|6|tbsp; Frozen peas|200|g; Pine nuts|30|g; Cashews|30|g; Mint|0.5|bunch; Spinach|60|g',
+    'Heat 1.3 litres of water with the stock powder, miso and a sprig of rosemary. Keep it hot.\nFry the sliced leek, mushrooms and 3 of the garlic cloves in 2 tbsp of the oil until they have some colour.\nStir in the rice and finely chopped broccoli. Add the broth a ladle at a time, stirring until each is absorbed, for about 20 minutes.\nThaw the peas in hot water and drain. Blend with the pine nuts, cashews, mint, spinach, the last garlic clove and the rest of the oil. Season.\nFinish the risotto with lemon juice, garlic pepper and salt. Top with the pesto.'],
+];
+
+const sections = new Map(CATALOGUE.map((c) => [c.name, c.section]));
+const toMeals = (rows, prefix) =>
+  rows.map(([name, cuisine, minutes, servings, ingredients, method], i) => ({
+    id: `${prefix}-${i + 1}`,
     name, cuisine, minutes, servings, method,
     ingredients: ingredients.split('; ').map((line) => {
       const [ingredient, qty, unit] = line.split('|');
       return { qty: Number(qty), unit, name: ingredient, section: sections.get(ingredient) || 'Other' };
     }),
   }));
-}
+
+export const starterMeals = () => toMeals(STARTERS, 'starter');
+export const extraMeals = () => toMeals(EXTRA_MEALS, EXTRA_MEALS_ID);

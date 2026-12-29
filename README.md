@@ -25,14 +25,14 @@ Updates replace the app's files, not your saved meals or lists.
 
 | File | What's in it |
 | --- | --- |
-| `data.js` | Units, supermarket sections, common ingredients, starter meals |
+| `data.js` | Units, supermarket sections, common ingredients, starter meals, extra meals |
 | `styles.css` | Colours and layout |
 | `index.html`, `app.js` | Screens and buttons |
 | `logic.js` | Adding up, scaling, searching, checking backups |
 | `db.js` | Saving on the phone |
 | `sw.js` | Offline use and updates |
 
-Changing the starter meals only affects new installs. You can add units and sections, but don't rename or remove them, because saved meals use those names. Read the note in `db.js` before changing how data is stored.
+Changing the starter meals only affects new installs. Extra meals are offered on the Meals screen and only added if you tap Add. You can add units and sections, but don't rename or remove them, because saved meals use those names. Read the note in `db.js` before changing how data is stored.
 
 ## Backups
 

@@ -1,5 +1,5 @@
 // The screens, and everything that happens when you tap something.
-import { UNITS, SECTIONS, CATALOGUE } from './data.js';
+import { UNITS, SECTIONS, CATALOGUE, EXTRA_MEALS_ID, extraMeals } from './data.js';
 import {
   fold, tidy, parseQty, formatNumber, formatQty, scale, buildList, searchMeals, suggest,
   makeBackup, parseBackup, extraKey, MAX_SERVINGS, MAX_RATING,
@@ -164,6 +164,7 @@ const starsShown = (meal) => (meal.rating
 
 function renderMeals() {
   renderInstallHint();
+  renderExtraMeals();
   const cuisines = new Map();
   for (const m of state.meals.values()) if (m.cuisine && !cuisines.has(fold(m.cuisine))) cuisines.set(fold(m.cuisine), m.cuisine);
   if (view.cuisine && !cuisines.has(fold(view.cuisine))) view.cuisine = '';
@@ -683,7 +684,11 @@ async function importBackup(file) {
     [['yes', 'Replace with the backup', 'danger']]);
   if (choice !== 'yes') return;
   const stores = ['meals', 'plan', 'extras', 'ticks'];
-  const replaceWith = (rows) => stores.flatMap((s) => [['clear', s], ...rows[s].map((row) => ['put', s, row])]);
+  const replaceWith = (rows) => [
+    ...stores.flatMap((s) => [['clear', s], ...rows[s].map((row) => ['put', s, row])]),
+    // Offer the extra meals again if the restored library doesn't have them.
+    ['delete', 'meta', EXTRA_MEALS_ID],
+  ];
   let before;
   const ok = await save(() => {
     before = Object.fromEntries(stores.map((s) => [s, [...state[s].values()]]));
@@ -718,6 +723,27 @@ function renderInstallHint() {
     h('button', { type: 'button', className: 'btn alt', onclick: async () => {
       if (await save([['put', 'meta', { key: 'hideInstallHint' }]])) render();
     } }, 'Hide this'))]));
+}
+
+// Meals that came with an update. Nothing is added unless you tap Add, and
+// meals already in the library are left alone.
+const missingExtraMeals = () => extraMeals().filter((m) => !state.meals.has(m.id));
+function renderExtraMeals() {
+  const count = state.meta.has(EXTRA_MEALS_ID) ? 0 : missingExtraMeals().length;
+  const answered = ['put', 'meta', { key: EXTRA_MEALS_ID }];
+  $('extra-meals').replaceChildren(...(count ? [h('div', { className: 'note' },
+    h('strong', null, `${plural(count, 'new meal')} to add`),
+    h('p', null, 'They join your library. Your own meals and lists stay as they are.'),
+    h('button', { type: 'button', className: 'btn', onclick: async () => {
+      if (!await save(() => [...missingExtraMeals().map((m) => ['put', 'meals', m]), answered])) return;
+      render();
+      toast(`Added ${plural(count, 'meal')}`);
+    } }, `Add ${plural(count, 'meal')}`), ' ',
+    h('button', { type: 'button', className: 'btn alt', onclick: async () => {
+      if (!await save([answered])) return;
+      render();
+      toast('New meals hidden', () => restore([['delete', 'meta', EXTRA_MEALS_ID]]));
+    } }, 'No thanks'))] : []));
 }
 
 function renderSettings() {
