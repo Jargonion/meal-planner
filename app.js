@@ -2,7 +2,7 @@
 import { UNITS, SECTIONS, CATALOGUE } from './data.js';
 import {
   fold, tidy, parseQty, formatNumber, formatQty, scale, buildList, searchMeals, suggest,
-  makeBackup, parseBackup, extraKey, MAX_SERVINGS,
+  makeBackup, parseBackup, extraKey, MAX_SERVINGS, MAX_RATING,
 } from './logic.js';
 import { KEYS, loadAll, write } from './db.js';
 
@@ -33,27 +33,29 @@ const niceDate = (d) => new Date(d).toLocaleDateString('en-NZ', { day: 'numeric'
 
 /* ---------- Messages ---------- */
 
+// Kept in a variable because it moves between dialogs, which redraw their contents.
+const messages = document.getElementById('messages');
 let toastTimer;
 function placeMessages() {
   // An open dialog covers the rest of the page, so messages move inside it.
   const open = [...document.querySelectorAll('dialog[open]')].pop();
-  (open || document.body).append($('messages'));
+  (open || document.body).append(messages);
 }
 function clearToast() {
   clearTimeout(toastTimer);
-  $('messages').replaceChildren();
+  messages.replaceChildren();
 }
 function toast(text, undo) {
   clearToast();
   placeMessages();
-  $('messages').append(h('div', { className: 'toast' }, h('span', null, text),
+  messages.append(h('div', { className: 'toast' }, h('span', null, text),
     undo && h('button', { type: 'button', onclick: () => { clearToast(); undo(); } }, 'Undo')));
   toastTimer = setTimeout(clearToast, undo ? 10000 : 4000);
 }
 function showError(text) {
   clearToast();
   placeMessages();
-  $('messages').append(h('div', { className: 'toast error', role: 'alert' }, h('span', null, text),
+  messages.append(h('div', { className: 'toast error', role: 'alert' }, h('span', null, text),
     h('button', { type: 'button', onclick: clearToast }, 'OK')));
 }
 
@@ -155,6 +157,11 @@ function showTab(focus) {
 
 const mealFacts = (m) => [m.cuisine, m.minutes ? `${m.minutes} min` : '', `serves ${m.servings}`].filter(Boolean).join(' · ');
 
+const starText = (rating) => '★'.repeat(rating) + '☆'.repeat(MAX_RATING - rating);
+const starsShown = (meal) => (meal.rating
+  ? h('span', { className: 'stars', role: 'img', 'aria-label': `Rated ${meal.rating} out of ${MAX_RATING}` }, starText(meal.rating))
+  : null);
+
 function renderMeals() {
   renderInstallHint();
   const cuisines = new Map();
@@ -167,7 +174,9 @@ function renderMeals() {
   $('cuisines').replaceChildren(...(cuisines.size > 1
     ? [chip('All', ''), ...[...cuisines.values()].sort((a, b) => a.localeCompare(b)).map((c) => chip(c, c))] : []));
 
-  const found = searchMeals(state.meals.values(), $('search').value, view.cuisine);
+  const sort = state.meta.get('sort')?.value ?? 'name';
+  $('sort').value = sort;
+  const found = searchMeals(state.meals.values(), $('search').value, view.cuisine, sort);
   if (!found.length) {
     $('meal-list').replaceChildren(h('p', { className: 'empty' },
       state.meals.size ? 'No meals match. Try another word or cuisine.' : 'No meals yet. Tap “New meal” to add your first.'));
@@ -177,7 +186,7 @@ function renderMeals() {
     const chosen = state.plan.has(meal.id);
     return h('li', null,
       withKey(h('button', { type: 'button', className: 'open', onclick: () => openDetail(meal.id) },
-        h('strong', null, meal.name), h('span', { className: 'muted' }, mealFacts(meal))), `open-${meal.id}`),
+        h('strong', null, meal.name), starsShown(meal), h('span', { className: 'muted' }, mealFacts(meal))), `open-${meal.id}`),
       withKey(h('button', {
         type: 'button', className: `btn ${chosen ? 'on' : 'alt'}`, 'aria-pressed': String(chosen),
         'aria-label': `${meal.name}: ${chosen ? 'in this week, tap to remove' : 'add to this week'}`,
@@ -370,10 +379,20 @@ async function deleteExtra(id) {
 /* ---------- Viewing a meal ---------- */
 
 function openDetail(id) {
-  const meal = state.meals.get(id);
+  let meal = state.meals.get(id);
   if (!meal) return;
   const dialog = $('detail');
   let servings = state.plan.get(id)?.servings ?? meal.servings;
+  // Tapping the current rating clears it.
+  const rate = async (n) => {
+    await save(() => {
+      const { rating, ...rest } = state.meals.get(id);
+      return [['put', 'meals', rating === n ? rest : { ...rest, rating: n }]];
+    });
+    meal = state.meals.get(id);
+    render();
+    draw();
+  };
   const draw = () => {
     const focusKey = document.activeElement?.dataset?.fk;
     const chosen = state.plan.has(id);
@@ -383,6 +402,13 @@ function openDetail(id) {
         h('button', { type: 'button', className: 'icon-btn', 'aria-label': 'Close', onclick: () => dialog.close() }, '×')),
       h('div', { className: 'sheet-body' },
         h('h1', { id: 'detail-title' }, meal.name),
+        h('div', { className: 'rate', role: 'group', 'aria-label': 'Your rating' },
+          Array.from({ length: MAX_RATING }, (_, i) => i + 1).map((n) => withKey(h('button', {
+            type: 'button', className: n <= (meal.rating || 0) ? 'lit' : '', 'aria-pressed': String(n === meal.rating),
+            'aria-label': n === meal.rating ? `${plural(n, 'star')}, tap to clear` : plural(n, 'star'),
+            onclick: () => rate(n),
+          }, n <= (meal.rating || 0) ? '★' : '☆'), `rate-${n}`)),
+          h('span', { className: 'muted' }, meal.rating ? 'Tap again to clear' : 'Not rated')),
         stepper(servings, async (delta) => {
           servings = Math.min(MAX_SERVINGS, Math.max(1, servings + delta));
           draw();
@@ -409,6 +435,7 @@ function openDetail(id) {
             draw();
           },
         }, chosen ? '✓ Added' : 'Add'), 'detail-add')));
+    placeMessages();
     if (focusKey) dialog.querySelector(`[data-fk="${CSS.escape(focusKey)}"]`)?.focus({ preventScroll: true });
   };
   draw();
@@ -566,7 +593,10 @@ function openEditor(meal, draft) {
       method: method.value.trim(), ingredients,
     };
     // If saving fails, the form stays open so nothing typed is lost.
-    if (!await save([['put', 'meals', record]])) return;
+    if (!await save(() => {
+      const rating = state.meals.get(record.id)?.rating;
+      return [['put', 'meals', rating ? { ...record, rating } : record]];
+    })) return;
     saved = true;
     dialog.close();
     render();
@@ -801,6 +831,10 @@ $('extra-section').addEventListener('change', () => { sectionTouched = true; });
 $('extra-name').addEventListener('input', guessExtraSection);
 $('extra-form').addEventListener('submit', addExtra);
 $('search').addEventListener('input', render);
+$('sort').addEventListener('change', async () => {
+  const { value } = $('sort');
+  if (await save([['put', 'meta', { key: 'sort', value }]])) render();
+});
 $('add-meal').addEventListener('click', () => openEditor(null));
 $('export').addEventListener('click', exportBackup);
 $('import').addEventListener('click', () => $('import-file').click());

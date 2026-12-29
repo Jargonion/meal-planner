@@ -37,6 +37,12 @@
     <label class="sr" for="search">Search meals or ingredients</label>
     <input id="search" type="search" placeholder="Search meals or ingredients" autocomplete="off" enterkeyhint="search">
     <div id="cuisines" class="chips" role="group" aria-label="Filter by cuisine"></div>
+    <label class="sort"><span>Sort by</span>
+      <select id="sort">
+        <option value="name">Name</option>
+        <option value="rating">Rating, highest first</option>
+      </select>
+    </label>
     <div id="meal-list"></div>
   </section>
 

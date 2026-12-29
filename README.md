@@ -1,6 +1,6 @@
 # Meal Planner
 
-A phone-friendly meal library and shopping list. Choose meals for the week, set the servings, and the ingredients are added up and grouped by supermarket section.
+A phone-friendly meal library and shopping list. Rate your meals, choose some for the week, set the servings, and the ingredients are added up and grouped by supermarket section.
 
 - Works offline and installs to the home screen on iPhone and Android.
 - Plain HTML, CSS and JavaScript. No build step, accounts, server, tracking or outside services.

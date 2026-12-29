@@ -4,6 +4,7 @@ import { UNITS, SECTIONS } from './data.js';
 export const BACKUP_APP = 'meal-planner';
 export const BACKUP_FORMAT = 1;
 export const MAX_SERVINGS = 50;
+export const MAX_RATING = 5;
 
 // "Jalapeño ", "jalapeno" and "JALAPEÑO" all compare as the same name.
 export const fold = (text) =>
@@ -102,7 +103,8 @@ export function buildList({ meals, plan, extras, ticks }) {
   };
 }
 
-export function searchMeals(meals, text, cuisine) {
+// Meals without a rating go last when sorting by rating. Ties are in name order.
+export function searchMeals(meals, text, cuisine, sort = 'name') {
   const words = fold(text).split(' ').filter(Boolean);
   return [...meals]
     .filter((m) => !cuisine || fold(m.cuisine) === fold(cuisine))
@@ -110,7 +112,8 @@ export function searchMeals(meals, text, cuisine) {
       const hay = fold([m.name, m.cuisine, ...m.ingredients.map((i) => i.name)].join(' '));
       return words.every((w) => hay.includes(w));
     })
-    .sort((a, b) => fold(a.name).localeCompare(fold(b.name)));
+    .sort((a, b) => (sort === 'rating' ? (b.rating || 0) - (a.rating || 0) : 0)
+      || fold(a.name).localeCompare(fold(b.name)));
 }
 
 // known: [{name, ...}]. Best matches first: starts with, then contains.
@@ -197,6 +200,8 @@ export function parseBackup(text) {
       minutes: whole(m.minutes, 0, 1440, `${at} has an invalid cooking time`),
       servings: whole(m.servings, 1, MAX_SERVINGS, `${at} has an invalid number of servings`),
       method: str(m.method, 20000, `${at} has an invalid method`, false),
+      // Optional: missing from unrated meals and from older backups.
+      ...(m.rating === undefined ? {} : { rating: whole(m.rating, 1, MAX_RATING, `${at} has an invalid rating`) }),
       ingredients: m.ingredients.map((g, j) => {
         const where = `ingredient ${j + 1} of ${at}`;
         if (!isObject(g)) bad(`${where} can’t be read`);
