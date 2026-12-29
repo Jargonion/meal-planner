@@ -59,9 +59,15 @@ export function formatQty(qty, unit) {
 
 export const scale = (qty, from, to) => (qty * to) / from;
 
+// A supermarket's saved order, minus unknown sections and plus any it's missing.
+export const fullOrder = (order = []) => {
+  const known = [...new Set(order)].filter((s) => SECTIONS.includes(s));
+  return [...known, ...SECTIONS.filter((s) => !known.includes(s))];
+};
+
 // Builds the shopping list. Ingredients are added together only when both the
 // name and the unit match, so "400 ml" and "1 tin" stay on separate lines.
-export function buildList({ meals, plan, extras, ticks }) {
+export function buildList({ meals, plan, extras, ticks }, order = SECTIONS) {
   const items = new Map();
   const chosen = [...plan.values()].sort((a, b) => a.addedAt - b.addedAt);
   for (const { mealId, servings } of chosen) {
@@ -84,7 +90,9 @@ export function buildList({ meals, plan, extras, ticks }) {
     const tick = ticks.get(item.key);
     // If more is needed than when it was ticked, it goes back on the list.
     item.ticked = !!tick && item.qty <= tick.qty + 0.001;
-    if (tick && !item.ticked) item.had = tick.qty;
+    // "have" means it was taken off the list because it's already at home.
+    item.have = item.ticked && !!tick.have;
+    if (tick && !item.ticked) Object.assign(item, { had: tick.qty, hadAtHome: !!tick.have });
     if (UNITS.get(item.unit)?.whole && Math.ceil(item.qty - 0.02) > item.qty + 0.02) {
       item.buy = Math.ceil(item.qty - 0.02);
     }
@@ -97,13 +105,24 @@ export function buildList({ meals, plan, extras, ticks }) {
   const todo = all.filter((i) => !i.ticked);
   return {
     total: all.length,
-    groups: SECTIONS.map((section) => ({
+    groups: order.map((section) => ({
       section,
       items: todo.filter((i) => i.section === section).sort(byName),
     })).filter((g) => g.items.length),
     todoCount: todo.length,
-    done: all.filter((i) => i.ticked).sort(byName),
+    done: all.filter((i) => i.ticked && !i.have).sort(byName),
+    have: all.filter((i) => i.have).sort(byName),
   };
+}
+
+// What to write on paper: whole tins and bunches, not half ones.
+export const buyQty = (item) => (item.unit ? formatQty(item.buy ?? item.qty, item.unit) : '');
+
+export function listAsText(list) {
+  return ['Shopping list', ...list.groups.map((g) => [
+    '', g.section.toUpperCase(),
+    ...g.items.map((i) => `- ${i.name}${buyQty(i) ? `: ${buyQty(i)}` : ''}`),
+  ].join('\n'))].join('\n');
 }
 
 // Meals without a rating go last when sorting by rating. Ties are in name order.
@@ -143,7 +162,8 @@ export function suggest(known, text, limit = 5) {
 
 /* ---------- Backup files ---------- */
 
-export function makeBackup({ meals, plan, extras, ticks }, now = new Date()) {
+export function makeBackup({ meals, plan, extras, ticks, meta }, now = new Date()) {
+  const { current = '', list = [] } = meta?.get('shops') ?? {};
   return JSON.stringify({
     app: BACKUP_APP,
     format: BACKUP_FORMAT,
@@ -153,6 +173,7 @@ export function makeBackup({ meals, plan, extras, ticks }, now = new Date()) {
       plan: [...plan.values()],
       extras: [...extras.values()],
       ticks: [...ticks.values()],
+      shops: { current, list },
     },
   }, null, 2);
 }
@@ -285,9 +306,20 @@ export function parseBackup(text) {
 
   const ticks = unique(list('ticks').map((t) => {
     if (!isObject(t)) bad('a ticked item can’t be read');
-    return { key: str(t.key, 400, 'a ticked item can’t be read'), qty: num(t.qty, 0, 1e9, 'a ticked item can’t be read') };
+    return { key: str(t.key, 400, 'a ticked item can’t be read'), qty: num(t.qty, 0, 1e9, 'a ticked item can’t be read'), ...(t.have === true ? { have: true } : {}) };
   }), 'key', 'a ticked item');
 
+  // Optional: missing from older backups and from shared meals.
+  let shops;
+  if (file.data.shops !== undefined) {
+    if (!isObject(file.data.shops) || !Array.isArray(file.data.shops.list)) bad('the supermarkets can’t be read');
+    const saved = unique(file.data.shops.list.map((s) => {
+      if (!isObject(s) || !Array.isArray(s.order)) bad('a supermarket can’t be read');
+      return { id: str(s.id, 100, 'a supermarket has no ID'), name: str(s.name, 100, 'a supermarket has no name'), order: fullOrder(s.order) };
+    }), 'id', 'a supermarket');
+    shops = { current: saved.some((s) => s.id === file.data.shops.current) ? file.data.shops.current : '', list: saved };
+  }
+
   const date = new Date(file.exportedAt);
-  return { shared, meals, plan, extras, ticks, exportedAt: Number.isNaN(date.getTime()) ? null : date };
+  return { shared, meals, plan, extras, ticks, shops, exportedAt: Number.isNaN(date.getTime()) ? null : date };
 }

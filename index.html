@@ -63,6 +63,14 @@
       <button class="btn" type="submit">Add</button>
       <label class="extra-section"><span>Section</span> <select id="extra-section"></select></label>
     </form>
+    <div class="shop-tools">
+      <label class="sort"><span>Supermarket</span> <select id="shop-order"></select></label>
+      <button type="button" id="edit-shop" class="btn alt" hidden>Edit</button>
+    </div>
+    <div id="list-actions" class="two" hidden>
+      <button type="button" id="print-list" class="btn alt">Print</button>
+      <button type="button" id="send-list" class="btn alt">Send</button>
+    </div>
     <div id="shop-list"></div>
   </section>
 
@@ -78,7 +86,7 @@
     </div>
     <div class="panel">
       <h2>Back up your data</h2>
-      <p>Everything is stored only on this phone. A backup file holds your meals, this week and your shopping list. Keep a copy somewhere else.</p>
+      <p>Everything is stored only on this phone. A backup file holds your meals, this week, your shopping list and your supermarkets. Keep a copy somewhere else.</p>
       <p id="last-backup" class="muted"></p>
       <button type="button" id="export" class="btn wide">Save a backup</button>
     </div>
@@ -107,7 +115,9 @@
 <dialog id="detail" class="sheet" aria-labelledby="detail-title"></dialog>
 <dialog id="editor" class="sheet" aria-labelledby="editor-title"></dialog>
 <dialog id="share" class="sheet" aria-labelledby="share-title"></dialog>
+<dialog id="shop-editor" class="sheet" aria-labelledby="shop-editor-title"></dialog>
 <dialog id="ask" class="ask" aria-labelledby="ask-title"></dialog>
 <div id="messages" aria-live="polite"></div>
+<div id="print" aria-hidden="true"></div>
 </body>
 </html>

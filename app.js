@@ -1,13 +1,13 @@
 // The screens, and everything that happens when you tap something.
 import { UNITS, SECTIONS, CATALOGUE, STARTERS_ID, starterMeals } from './data.js';
 import {
-  fold, tidy, parseQty, formatNumber, formatQty, scale, buildList, searchMeals, suggest,
+  fold, tidy, parseQty, formatNumber, formatQty, scale, buildList, buyQty, listAsText, fullOrder, searchMeals, suggest,
   makeBackup, makeShare, parseBackup, mealsToAdd, extraKey, MAX_SERVINGS, MAX_RATING,
 } from './logic.js';
 import { KEYS, loadAll, write } from './db.js';
 
 const $ = (id) => document.getElementById(id);
-const view = { tab: 'meals', cuisine: '', trolleyOpen: false };
+const view = { tab: 'meals', cuisine: '', trolleyOpen: false, haveOpen: false };
 let state = null;
 
 /* ---------- Small helpers ---------- */
@@ -106,7 +106,7 @@ function openDialog(dialog) {
   clearToast();
   if (!dialog.open) dialog.showModal();
 }
-for (const id of ['detail', 'editor', 'share', 'ask']) $(id).addEventListener('close', placeMessages);
+for (const id of ['detail', 'editor', 'share', 'shop-editor', 'ask']) $(id).addEventListener('close', placeMessages);
 
 // Resolves with the chosen value, or null if closed.
 function ask(title, text, choices) {
@@ -237,29 +237,64 @@ function shopRow(item) {
     h('label', null, box,
       h('span', { className: 'name' }, item.name,
         item.buy && !item.ticked && h('small', null, `Buy ${formatQty(item.buy, item.unit)}`),
-        item.had !== undefined && h('small', { className: 'more' }, `Need more: you ticked ${formatQty(item.had, item.unit)}`),
+        item.had !== undefined && h('small', { className: 'more' }, `Need more: you ${item.hadAtHome ? 'had' : 'ticked'} ${formatQty(item.had, item.unit)}`),
         h('small', null, item.extraId ? 'Extra item' : `For ${item.meals.join(', ')}`)),
       item.unit ? h('span', { className: 'qty' }, formatQty(item.qty, item.unit)) : h('span')),
-    item.extraId && h('button', { type: 'button', className: 'icon-btn', 'aria-label': `Delete ${item.name}`, onclick: () => deleteExtra(item.extraId) }, '×'));
+    item.extraId
+      ? h('button', { type: 'button', className: 'icon-btn', 'aria-label': `Delete ${item.name}`, onclick: () => deleteExtra(item.extraId) }, '×')
+      : !item.ticked && h('button', { type: 'button', className: 'icon-btn', 'aria-label': `Remove ${item.name}, already have it`, onclick: () => setHave(item) }, '×'));
+}
+
+const haveRow = (item) => h('li', { className: 'have' },
+  h('span', { className: 'name' }, item.name, h('small', null, formatQty(item.qty, item.unit))),
+  h('button', { type: 'button', className: 'btn alt', 'aria-label': `Put ${item.name} back on the list`, onclick: () => putBack(item) }, 'Put back'));
+
+const savedShops = () => state.meta.get('shops') ?? { key: 'shops', current: '', list: [] };
+const currentShop = () => savedShops().list.find((s) => s.id === savedShops().current);
+const currentList = () => buildList(state, fullOrder(currentShop()?.order));
+
+// Only shows on paper: styles.css hides it on screen.
+function renderPrint(list) {
+  const meals = [...state.plan.values()].map((p) => state.meals.get(p.mealId)?.name).filter(Boolean);
+  $('print').replaceChildren(
+    h('h1', null, 'Shopping list'),
+    h('p', null, [niceDate(Date.now()), currentShop()?.name].filter(Boolean).join(' · ')),
+    meals.length > 0 && h('p', null, `Meals: ${meals.join(', ')}`),
+    h('div', { className: 'columns' }, list.groups.map((g) => h('section', null, h('h2', null, g.section),
+      h('ul', null, g.items.map((i) => h('li', null, h('span', null, i.name), h('b', null, buyQty(i)))))))));
 }
 
 let shopTimer;
 function renderShop() {
   clearTimeout(shopTimer);
-  const list = buildList(state);
+  const list = currentList();
+  const shops = savedShops();
+  $('shop-order').replaceChildren(
+    ...[['', 'Standard order'], ...shops.list.map((s) => [s.id, s.name]), ['new', 'Add a supermarket…']].map(([value, label]) =>
+      h('option', { value, selected: value === (currentShop()?.id ?? '') }, label)));
+  $('edit-shop').hidden = !currentShop();
+  $('list-actions').hidden = !list.todoCount;
+  renderPrint(list);
   $('shop-count').textContent = list.total ? (list.todoCount ? `${list.todoCount} to get` : 'All done') : '';
   const parts = list.groups.map((g) => h('section', { className: 'aisle' },
     h('h2', null, g.section), h('ul', { className: 'items' }, g.items.map(shopRow))));
   if (!list.total) {
     parts.push(h('p', { className: 'empty' }, 'Your list is empty. Choose meals to fill it, or add an item above.'));
   } else if (!list.todoCount) {
-    parts.push(h('p', { className: 'empty' }, 'That’s everything ticked off.'));
+    parts.push(h('p', { className: 'empty' }, 'Nothing left to get.'));
   }
   if (list.done.length) {
     const details = h('details', { className: 'trolley', open: view.trolleyOpen },
       h('summary', null, `In the trolley (${list.done.length})`),
       h('ul', { className: 'items' }, list.done.map(shopRow)));
     details.addEventListener('toggle', () => { view.trolleyOpen = details.open; });
+    parts.push(details);
+  }
+  if (list.have.length) {
+    const details = h('details', { className: 'trolley', open: view.haveOpen },
+      h('summary', null, `Already have (${list.have.length})`),
+      h('ul', { className: 'items' }, list.have.map(haveRow)));
+    details.addEventListener('toggle', () => { view.haveOpen = details.open; });
     parts.push(details);
   }
   if (list.total || state.plan.size) {
@@ -333,6 +368,134 @@ async function setTick(item, ticked, row) {
   // Short pause so the list doesn't jump under your thumb mid-tap.
   clearTimeout(shopTimer);
   shopTimer = setTimeout(render, 450);
+}
+
+async function setHave(item) {
+  const before = state.ticks.get(item.key);
+  if (!await save([['put', 'ticks', { key: item.key, qty: item.qty, have: true }]])) return;
+  render();
+  toast(`Removed ${item.name}`, () => restore([before ? ['put', 'ticks', before] : ['delete', 'ticks', item.key]]));
+}
+
+async function putBack(item) {
+  if (await save([['delete', 'ticks', item.key]])) { render(); toast(`${item.name} is back on your list`); }
+}
+
+function printList() {
+  if (typeof window.print !== 'function') return toast('This browser can’t print. Use Send instead.');
+  renderPrint(currentList());
+  window.print();
+}
+
+async function sendList() {
+  const text = listAsText(currentList());
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Shopping list', text });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('List copied. Paste it into a message.');
+  } catch {
+    showError('This browser couldn’t send or copy the list. Try Print instead.');
+  }
+}
+
+/* ---------- Supermarkets ---------- */
+
+async function chooseShop() {
+  const { value } = $('shop-order');
+  if (value === 'new') {
+    render();
+    return openShopEditor(null);
+  }
+  await save(() => [['put', 'meta', { ...savedShops(), current: value }]]);
+  render();
+}
+
+function openShopEditor(shop) {
+  const dialog = $('shop-editor');
+  const name = h('input', { id: 'shop-name', type: 'text', value: shop?.name ?? '', maxLength: 60, autocomplete: 'off', autocapitalize: 'words' });
+  const error = h('p', { className: 'field-error', role: 'alert', hidden: true }, 'Give the supermarket a name.');
+  const status = h('p', { className: 'sr', role: 'status' });
+  const list = h('ol', { className: 'items pick order' });
+  const announce = (row) => { status.textContent = `${row.dataset.section}, position ${[...list.children].indexOf(row) + 1}`; };
+  // The dragged row stays put in the page and its neighbours move around it,
+  // because moving the row itself would end the drag.
+  const swapUp = (row) => row.previousElementSibling && list.insertBefore(row.previousElementSibling, row.nextSibling);
+  const swapDown = (row) => row.nextElementSibling && list.insertBefore(row.nextElementSibling, row);
+  const middle = (el) => { const box = el.getBoundingClientRect(); return box.top + box.height / 2; };
+
+  for (const section of fullOrder(shop?.order ?? currentShop()?.order)) {
+    const row = h('li');
+    row.dataset.section = section;
+    const handle = h('span', { className: 'handle', 'aria-hidden': 'true' }, '⠿');
+    let dragging = false;
+    handle.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      dragging = true;
+      handle.setPointerCapture(event.pointerId);
+      row.classList.add('dragging');
+    });
+    handle.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+      const y = event.clientY;
+      if (y < 110) dialog.scrollTop -= 12;
+      if (y > window.innerHeight - 130) dialog.scrollTop += 12;
+      while (row.previousElementSibling && y < middle(row.previousElementSibling)) swapUp(row);
+      while (row.nextElementSibling && y > middle(row.nextElementSibling)) swapDown(row);
+    });
+    const drop = () => { if (dragging) announce(row); dragging = false; row.classList.remove('dragging'); };
+    handle.addEventListener('pointerup', drop);
+    handle.addEventListener('pointercancel', drop);
+    const arrow = (sign, label, swap) => h('button', {
+      type: 'button', className: 'icon-btn', 'aria-label': `Move ${section} ${label}`, onclick: () => { swap(row); announce(row); },
+    }, sign);
+    row.append(handle, h('span', { className: 'name' }, section), arrow('↑', 'up', swapUp), arrow('↓', 'down', swapDown));
+    list.append(row);
+  }
+
+  const submit = async () => {
+    error.hidden = !!tidy(name.value);
+    name.setAttribute('aria-invalid', String(!error.hidden));
+    if (!error.hidden) return name.focus();
+    const record = { id: shop?.id ?? newId(), name: tidy(name.value), order: [...list.children].map((row) => row.dataset.section) };
+    const ok = await save(() => {
+      const shops = savedShops();
+      const exists = shops.list.some((s) => s.id === record.id);
+      return [['put', 'meta', { ...shops, current: record.id, list: exists ? shops.list.map((s) => (s.id === record.id ? record : s)) : [...shops.list, record] }]];
+    });
+    if (!ok) return;
+    dialog.close();
+    render();
+    toast(`Saved ${record.name}`);
+  };
+  const remove = async () => {
+    const before = savedShops();
+    if (!await save(() => [['put', 'meta', { ...savedShops(), current: '', list: savedShops().list.filter((s) => s.id !== shop.id) }]])) return;
+    dialog.close();
+    render();
+    toast(`Deleted ${shop.name}`, () => restore([['put', 'meta', before]]));
+  };
+
+  dialog.replaceChildren(
+    h('div', { className: 'sheet-top' }, h('h2', { id: 'shop-editor-title' }, shop ? 'Edit supermarket' : 'Add a supermarket'),
+      h('button', { type: 'button', className: 'icon-btn', 'aria-label': 'Close without saving', onclick: () => dialog.close() }, '×')),
+    h('div', { className: 'sheet-body' },
+      h('div', { className: 'field' }, h('label', { htmlFor: 'shop-name' }, 'Name'), name, error),
+      h('section', null, h('h2', null, 'Section order'),
+        h('p', { className: 'muted' }, 'Put them in the order you walk round. Drag the dots, or tap the arrows.')),
+      list, status),
+    h('div', { className: 'sheet-foot' },
+      shop && h('button', { type: 'button', className: 'btn danger', onclick: remove }, 'Delete'),
+      h('button', { type: 'button', className: 'btn alt', onclick: () => dialog.close() }, 'Cancel'),
+      h('button', { type: 'button', className: 'btn', onclick: submit }, 'Save')));
+  openDialog(dialog);
+  dialog.scrollTop = 0;
 }
 
 let sectionTouched = false;
@@ -770,10 +933,13 @@ async function importBackup(file) {
     ...stores.flatMap((s) => [['clear', s], ...rows[s].map((row) => ['put', s, row])]),
     // Offer the starter meals again if the restored library doesn't have them.
     ['delete', 'meta', STARTERS_ID],
+    // Older backups have no supermarkets, so leave the ones here alone.
+    ...(rows.shops ? [['put', 'meta', { key: 'shops', ...rows.shops }]] : []),
   ];
   let before;
   const ok = await save(() => {
     before = Object.fromEntries(stores.map((s) => [s, [...state[s].values()]]));
+    before.shops = savedShops();
     return replaceWith(data);
   });
   if (!ok) return;
@@ -945,6 +1111,10 @@ $('extra-section').append(...options(SECTIONS, 'Household'));
 $('extra-section').addEventListener('change', () => { sectionTouched = true; });
 $('extra-name').addEventListener('input', guessExtraSection);
 $('extra-form').addEventListener('submit', addExtra);
+$('shop-order').addEventListener('change', chooseShop);
+$('edit-shop').addEventListener('click', () => openShopEditor(currentShop()));
+$('print-list').addEventListener('click', printList);
+$('send-list').addEventListener('click', sendList);
 $('search').addEventListener('input', render);
 $('sort').addEventListener('change', async () => {
   const { value } = $('sort');

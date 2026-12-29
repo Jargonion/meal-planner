@@ -223,6 +223,17 @@ details.trolley summary::after { content: "Show"; color: var(--green); }
 details.trolley[open] summary::after { content: "Hide"; }
 details.trolley[open] summary { border-radius: .9rem .9rem 0 0; }
 
+.shop-tools { display: flex; gap: .5rem; margin-bottom: .75rem; }
+.shop-tools .sort { flex: 1; min-width: 0; margin: 0; }
+#list-actions { margin-bottom: 1.25rem; }
+.items .have { gap: .75rem; min-height: 4rem; padding: .5rem 1rem; }
+.items .have .name { flex: 1; min-width: 0; }
+.items .have .btn { flex: none; }
+.order li { padding-left: .25rem; }
+.order .name { flex: 1; min-width: 0; }
+.handle { flex: none; display: grid; place-items: center; width: 2.75rem; height: 3.25rem; color: var(--soft); font-size: 1.4rem; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.order .dragging { position: relative; z-index: 1; background: var(--tint); }
+
 /* Backup */
 .panel { display: grid; gap: .75rem; padding: 1.1rem 1rem; margin-bottom: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: .9rem; }
 .panel dl { display: grid; grid-template-columns: auto 1fr; gap: .4rem 1rem; }
@@ -296,4 +307,21 @@ dialog::backdrop { background: rgb(5 15 9 / .55); }
 @media (max-width: 21rem) {
   nav a { font-size: .72rem; }
   .two { grid-template-columns: 1fr; }
+}
+
+/* The printed shopping list */
+#print { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  html:has(#view-shop:not([hidden])) body { background: #fff; color: #000; font-size: 11pt; }
+  body:has(#view-shop:not([hidden])) > :not(#print) { display: none !important; }
+  body:has(#view-shop:not([hidden])) > #print { display: block; }
+  #print h1 { font-size: 20pt; }
+  #print p { margin-top: 1mm; }
+  #print .columns { columns: 2; column-gap: 10mm; margin-top: 5mm; }
+  #print section { break-inside: avoid; margin-bottom: 5mm; }
+  #print h2 { font-size: 12pt; border-bottom: 1.5pt solid #000; }
+  #print li { display: flex; align-items: baseline; gap: 2.5mm; padding: 1.2mm 0; border-bottom: .5pt solid #bbb; }
+  #print li::before { content: ""; flex: none; width: 3.2mm; height: 3.2mm; border: 1pt solid #000; }
+  #print li span { flex: 1; }
 }

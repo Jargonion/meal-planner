@@ -34,6 +34,12 @@ Updates replace the app's files, not your saved meals or lists.
 
 Changing the starter meals never changes meals already saved. Phones without them are offered them on the Meals screen. You can add units and sections, but don't rename or remove them, because saved meals use those names. Read the note in `db.js` before changing how data is stored.
 
+## Shopping
+
+- Tap **×** to take off something you already have. It moves to **Already have**, and comes back if you add meals that need more.
+- Under **Supermarket**, save a section order for each shop you use.
+- **Print** makes a paper list. **Send** shares it as text.
+
 ## Sharing meals
 
 In the **Share** tab, **Share meals** makes a file to send by message. On the other phone, save the file, then tap **Add meals from a file**. Meals are added, never replaced, and nothing passes through this repository.
