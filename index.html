@@ -34,7 +34,7 @@
       <button type="button" id="add-meal" class="btn">New meal</button>
     </header>
     <div id="install-hint"></div>
-    <div id="extra-meals"></div>
+    <div id="new-meals"></div>
     <label class="sr" for="search">Search meals or ingredients</label>
     <input id="search" type="search" placeholder="Search meals or ingredients" autocomplete="off" enterkeyhint="search">
     <div id="cuisines" class="chips" role="group" aria-label="Filter by cuisine"></div>
@@ -67,7 +67,15 @@
   </section>
 
   <section id="view-settings" hidden aria-labelledby="h-settings">
-    <header class="top"><h1 id="h-settings" tabindex="-1">Backup</h1></header>
+    <header class="top"><h1 id="h-settings" tabindex="-1">Share and backup</h1></header>
+    <div class="panel">
+      <h2>Share meals</h2>
+      <p>Send meals to another phone as a file. They’re added to the other library, and nothing there is replaced.</p>
+      <button type="button" id="share-meals" class="btn wide">Share meals</button>
+      <input id="add-file" type="file" accept=".txt,.json,text/plain,application/json" class="sr" tabindex="-1" aria-label="File of shared meals">
+      <button type="button" id="add-meals" class="btn alt wide">Add meals from a file</button>
+      <div id="add-error" role="alert"></div>
+    </div>
     <div class="panel">
       <h2>Back up your data</h2>
       <p>Everything is stored only on this phone. A backup file holds your meals, this week and your shopping list. Keep a copy somewhere else.</p>
@@ -93,11 +101,12 @@
   <a href="#meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-5 7.4V20H9v-1.6A8 8 0 0 1 4 11zM9 8c-1.5-1.500 1-2.500 0-4M14 8c-1.500-1.500 1-2.500 0-4"/></svg>Meals</a>
   <a href="#week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>This week</a>
   <a href="#shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h3l2.500 11h10.500l2.500-8H6M9 20h.01M17 20h.01"/></svg>Shopping</a>
-  <a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M4 16v4h16v-4"/></svg>Backup</a>
+  <a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M4 16v4h16v-4"/></svg>Share</a>
 </nav>
 
 <dialog id="detail" class="sheet" aria-labelledby="detail-title"></dialog>
 <dialog id="editor" class="sheet" aria-labelledby="editor-title"></dialog>
+<dialog id="share" class="sheet" aria-labelledby="share-title"></dialog>
 <dialog id="ask" class="ask" aria-labelledby="ask-title"></dialog>
 <div id="messages" aria-live="polite"></div>
 </body>

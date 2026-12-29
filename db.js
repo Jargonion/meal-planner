@@ -3,7 +3,7 @@
 // CHANGING THE DATABASE LATER: add 1 to DB_VERSION and add a new
 // "if (from < 2) { ... }" step to upgrade(). Never edit or remove an old step,
 // and never delete a store, or people updating could lose their data.
-import { starterMeals } from './data.js';
+import { STARTERS_ID, starterMeals } from './data.js';
 
 const DB_NAME = 'meal-planner';
 const DB_VERSION = 1;
@@ -17,6 +17,7 @@ function upgrade(db, tx, from) {
     // on the first run and never again.
     for (const name of STORES) db.createObjectStore(name, { keyPath: KEYS[name] });
     for (const meal of starterMeals()) tx.objectStore('meals').put(meal);
+    tx.objectStore('meta').put({ key: STARTERS_ID });
   }
 }
 

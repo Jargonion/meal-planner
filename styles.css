@@ -231,6 +231,9 @@ details.trolley[open] summary { border-radius: .9rem .9rem 0 0; }
 .note.error { background: var(--red-bg); color: var(--red); font-weight: 600; }
 .note .btn { margin-top: .6rem; }
 
+.pick { border-top: 1px solid var(--line); border-radius: .9rem; }
+.btn:disabled { opacity: .5; }
+
 /* Dialogs */
 dialog { color: var(--ink); border: 0; padding: 0; overscroll-behavior: contain; }
 dialog::backdrop { background: rgb(5 15 9 / .55); }

@@ -1,8 +1,8 @@
 // The screens, and everything that happens when you tap something.
-import { UNITS, SECTIONS, CATALOGUE, EXTRA_MEALS_ID, extraMeals } from './data.js';
+import { UNITS, SECTIONS, CATALOGUE, STARTERS_ID, starterMeals } from './data.js';
 import {
   fold, tidy, parseQty, formatNumber, formatQty, scale, buildList, searchMeals, suggest,
-  makeBackup, parseBackup, extraKey, MAX_SERVINGS, MAX_RATING,
+  makeBackup, makeShare, parseBackup, mealsToAdd, extraKey, MAX_SERVINGS, MAX_RATING,
 } from './logic.js';
 import { KEYS, loadAll, write } from './db.js';
 
@@ -106,7 +106,7 @@ function openDialog(dialog) {
   clearToast();
   if (!dialog.open) dialog.showModal();
 }
-for (const id of ['detail', 'editor', 'ask']) $(id).addEventListener('close', placeMessages);
+for (const id of ['detail', 'editor', 'share', 'ask']) $(id).addEventListener('close', placeMessages);
 
 // Resolves with the chosen value, or null if closed.
 function ask(title, text, choices) {
@@ -164,7 +164,7 @@ const starsShown = (meal) => (meal.rating
 
 function renderMeals() {
   renderInstallHint();
-  renderExtraMeals();
+  renderNewMeals();
   const cuisines = new Map();
   for (const m of state.meals.values()) if (m.cuisine && !cuisines.has(fold(m.cuisine))) cuisines.set(fold(m.cuisine), m.cuisine);
   if (view.cuisine && !cuisines.has(fold(view.cuisine))) view.cuisine = '';
@@ -180,7 +180,8 @@ function renderMeals() {
   const found = searchMeals(state.meals.values(), $('search').value, view.cuisine, sort);
   if (!found.length) {
     $('meal-list').replaceChildren(h('p', { className: 'empty' },
-      state.meals.size ? 'No meals match. Try another word or cuisine.' : 'No meals yet. Tap “New meal” to add your first.'));
+      state.meals.size ? 'No meals match. Try another word or cuisine.' : 'No meals yet. Tap “New meal” to add your first, or start with the built-in ones.',
+      !state.meals.size && h('div', null, h('button', { type: 'button', className: 'btn', onclick: addBuiltInMeals }, 'Add the built-in meals'))));
     return;
   }
   $('meal-list').replaceChildren(h('ul', { className: 'cards' }, found.map((meal) => {
@@ -638,6 +639,26 @@ function openEditor(meal, draft) {
 
 /* ---------- Backup and restore ---------- */
 
+// Sends a file with the phone's share menu, or downloads it.
+// Returns 'shared', 'downloaded' or 'cancelled'.
+async function sendFile(file, useShare) {
+  if (useShare && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return 'shared';
+    } catch (error) {
+      if (error?.name === 'AbortError') return 'cancelled';
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const link = h('a', { href: url, download: file.name, hidden: true });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return 'downloaded';
+}
+
 async function exportBackup() {
   const now = new Date();
   const day = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
@@ -646,38 +667,99 @@ async function exportBackup() {
   const file = new File([text], filename, { type: 'application/json' });
   // Downloads are unreliable in iPhone home screen apps, so use the share sheet there.
   const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  let shared = false;
-  if (isApple && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      shared = true;
-    } catch (error) {
-      if (error?.name === 'AbortError') return toast('Backup cancelled');
-    }
-  }
-  if (!shared) {
-    const url = URL.createObjectURL(file);
-    const link = h('a', { href: url, download: filename, hidden: true });
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  }
+  const sent = await sendFile(file, isApple);
+  if (sent === 'cancelled') return toast('Backup cancelled');
+
   await save([['put', 'meta', { key: 'lastBackup', at: now.getTime() }]], { quiet: true });
   render();
-  toast(shared ? 'Backup shared. Check it saved where you wanted.' : 'Backup sent to your downloads. Check it’s there.');
+  toast(sent === 'shared' ? 'Backup shared. Check it saved where you wanted.' : 'Backup sent to your downloads. Check it’s there.');
+}
+
+/* ---------- Sharing meals ---------- */
+
+function openShare() {
+  const meals = searchMeals(state.meals.values(), '', '');
+  if (!meals.length) return toast('You have no meals to share yet.');
+  const dialog = $('share');
+  const boxes = meals.map((meal) => h('input', { type: 'checkbox', onchange: () => update() }));
+  const picked = () => meals.filter((_, i) => boxes[i].checked);
+  const all = h('button', { type: 'button', className: 'btn alt wide', onclick: () => {
+    const on = picked().length < meals.length;
+    for (const box of boxes) box.checked = on;
+    update();
+  } });
+  const send = h('button', { type: 'button', className: 'btn', onclick: async () => {
+    const chosen = picked();
+    // Android won't share .json files, but it will share .txt.
+    const file = new File([makeShare(chosen)], 'meals-to-share.txt', { type: 'text/plain' });
+    const sent = await sendFile(file, true);
+    if (sent === 'cancelled') return;
+    dialog.close();
+    toast(sent === 'shared' ? `Shared ${plural(chosen.length, 'meal')}` : 'Saved as “meals-to-share.txt” in your downloads. Send that file.');
+  } });
+  const update = () => {
+    const count = picked().length;
+    send.disabled = !count;
+    send.textContent = count ? `Share ${plural(count, 'meal')}` : 'Share';
+    all.textContent = count < meals.length ? 'Select all' : 'Select none';
+  };
+  update();
+  dialog.replaceChildren(
+    h('div', { className: 'sheet-top' }, h('h2', { id: 'share-title' }, 'Share meals'),
+      h('button', { type: 'button', className: 'icon-btn', 'aria-label': 'Close', onclick: () => dialog.close() }, '×')),
+    h('div', { className: 'sheet-body' },
+      h('p', { className: 'muted' }, 'Choose meals to send. Your ratings aren’t included.'),
+      all,
+      h('ul', { className: 'items pick' }, meals.map((meal, i) => h('li', null, h('label', null, boxes[i],
+        h('span', { className: 'name' }, meal.name, h('small', null, mealFacts(meal)))))))),
+    h('div', { className: 'sheet-foot' },
+      h('button', { type: 'button', className: 'btn alt', onclick: () => dialog.close() }, 'Cancel'), send));
+  openDialog(dialog);
+  dialog.scrollTop = 0;
+}
+
+async function readFile(file, errorBox) {
+  errorBox.replaceChildren();
+  try {
+    if (file.size > 20 * 1024 * 1024) throw new Error('This file is too big to be a Meal Planner file.');
+    return parseBackup(await file.text());
+  } catch (error) {
+    errorBox.append(h('p', { className: 'note error' }, `${error.message} Nothing on this phone has changed.`));
+    return null;
+  }
+}
+
+// Adds meals from a shared file, or from a backup, without changing anything already here.
+async function addMealsFrom(data) {
+  const count = mealsToAdd([...state.meals.values()], data.meals).length;
+  if (!count) return toast(data.meals.length ? 'You already have every meal in this file.' : 'There are no meals in this file.');
+  const skipped = data.meals.length - count;
+  const choice = await ask(`Add ${plural(count, 'meal')}?`,
+    `${skipped ? `You already have ${skipped === 1 ? 'the other one' : `the other ${skipped}`}. ` : ''}Your own meals and lists stay as they are.`,
+    [['yes', `Add ${plural(count, 'meal')}`]]);
+  if (choice !== 'yes') return;
+  let added = [];
+  const ok = await save(() => {
+    added = mealsToAdd([...state.meals.values()], data.meals);
+    return added.map((m) => ['put', 'meals', m]);
+  });
+  if (!ok) return;
+  render();
+  toast(`Added ${plural(added.length, 'meal')}`, async () => {
+    if (await save(added.flatMap((m) => [['delete', 'meals', m.id], ['delete', 'plan', m.id]]))) { render(); toast('Removed again'); }
+  });
+}
+
+async function importMeals(file) {
+  const data = await readFile(file, $('add-error'));
+  if (data) await addMealsFrom(data);
 }
 
 async function importBackup(file) {
-  $('import-error').replaceChildren();
-  let data;
-  try {
-    if (file.size > 20 * 1024 * 1024) throw new Error('This file is too big to be a Meal Planner backup.');
-    data = parseBackup(await file.text());
-  } catch (error) {
-    $('import-error').append(h('p', { className: 'note error' }, `${error.message} Nothing on this phone has changed.`));
-    return;
-  }
+  const data = await readFile(file, $('import-error'));
+  if (!data) return;
+  // Shared meals are only ever added, even if opened with the restore button.
+  if (data.shared) return addMealsFrom(data);
   const summary = (d) => `${plural(d.meals, 'meal')}, ${d.plan} chosen for the week and ${plural(d.extras, 'extra item')}`;
   const choice = await ask('Replace everything on this phone?',
     `The backup${data.exportedAt ? ` from ${niceDate(data.exportedAt)}` : ''} has ${summary({ meals: data.meals.length, plan: data.plan.length, extras: data.extras.length })}. It will replace the ${summary({ meals: state.meals.size, plan: state.plan.size, extras: state.extras.size })} on this phone now.`,
@@ -686,8 +768,8 @@ async function importBackup(file) {
   const stores = ['meals', 'plan', 'extras', 'ticks'];
   const replaceWith = (rows) => [
     ...stores.flatMap((s) => [['clear', s], ...rows[s].map((row) => ['put', s, row])]),
-    // Offer the extra meals again if the restored library doesn't have them.
-    ['delete', 'meta', EXTRA_MEALS_ID],
+    // Offer the starter meals again if the restored library doesn't have them.
+    ['delete', 'meta', STARTERS_ID],
   ];
   let before;
   const ok = await save(() => {
@@ -725,24 +807,31 @@ function renderInstallHint() {
     } }, 'Hide this'))]));
 }
 
-// Meals that came with an update. Nothing is added unless you tap Add, and
+// Starter meals this phone doesn't have yet. Nothing is added unless you tap Add, and
 // meals already in the library are left alone.
-const missingExtraMeals = () => extraMeals().filter((m) => !state.meals.has(m.id));
-function renderExtraMeals() {
-  const count = state.meta.has(EXTRA_MEALS_ID) ? 0 : missingExtraMeals().length;
-  const answered = ['put', 'meta', { key: EXTRA_MEALS_ID }];
-  $('extra-meals').replaceChildren(...(count ? [h('div', { className: 'note' },
+const missingStarters = () => starterMeals().filter((m) => !state.meals.has(m.id));
+async function addBuiltInMeals() {
+  const meals = starterMeals();
+  if (!await save(() => [...meals.filter((m) => !state.meals.has(m.id)).map((m) => ['put', 'meals', m]), ['put', 'meta', { key: STARTERS_ID }]])) return;
+  render();
+  toast(`Added ${plural(meals.length, 'meal')}`);
+}
+function renderNewMeals() {
+  // An empty library has its own button for adding every built-in meal.
+  const count = state.meta.has(STARTERS_ID) || !state.meals.size ? 0 : missingStarters().length;
+  const answered = ['put', 'meta', { key: STARTERS_ID }];
+  $('new-meals').replaceChildren(...(count ? [h('div', { className: 'note' },
     h('strong', null, `${plural(count, 'new meal')} to add`),
     h('p', null, 'They join your library. Your own meals and lists stay as they are.'),
     h('button', { type: 'button', className: 'btn', onclick: async () => {
-      if (!await save(() => [...missingExtraMeals().map((m) => ['put', 'meals', m]), answered])) return;
+      if (!await save(() => [...missingStarters().map((m) => ['put', 'meals', m]), answered])) return;
       render();
       toast(`Added ${plural(count, 'meal')}`);
     } }, `Add ${plural(count, 'meal')}`), ' ',
     h('button', { type: 'button', className: 'btn alt', onclick: async () => {
       if (!await save([answered])) return;
       render();
-      toast('New meals hidden', () => restore([['delete', 'meta', EXTRA_MEALS_ID]]));
+      toast('New meals hidden', () => restore([['delete', 'meta', STARTERS_ID]]));
     } }, 'No thanks'))] : []));
 }
 
@@ -867,6 +956,12 @@ $('import').addEventListener('click', () => $('import-file').click());
 $('import-file').addEventListener('change', (event) => {
   const [file] = event.target.files;
   if (file) importBackup(file).finally(() => { event.target.value = ''; });
+});
+$('share-meals').addEventListener('click', openShare);
+$('add-meals').addEventListener('click', () => $('add-file').click());
+$('add-file').addEventListener('change', (event) => {
+  const [file] = event.target.files;
+  if (file) importMeals(file).finally(() => { event.target.value = ''; });
 });
 $('check-update').addEventListener('click', () => checkForUpdate(true));
 $('update-now').addEventListener('click', applyUpdate);

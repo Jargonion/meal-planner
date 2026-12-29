@@ -2,6 +2,9 @@
 import { UNITS, SECTIONS } from './data.js';
 
 export const BACKUP_APP = 'meal-planner';
+// Shared meals use a different name so older versions of the app refuse the file,
+// rather than treating it as a backup and replacing everything.
+export const SHARE_APP = 'meal-planner-meals';
 export const BACKUP_FORMAT = 1;
 export const MAX_SERVINGS = 50;
 export const MAX_RATING = 5;
@@ -154,25 +157,70 @@ export function makeBackup({ meals, plan, extras, ticks }, now = new Date()) {
   }, null, 2);
 }
 
+export function makeShare(meals, now = new Date()) {
+  return JSON.stringify({
+    app: SHARE_APP,
+    format: BACKUP_FORMAT,
+    exportedAt: now.toISOString(),
+    // Ratings are personal, so they aren't shared.
+    data: { meals: meals.map(({ rating, ...meal }) => meal) },
+  }, null, 2);
+}
+
+const sameAs = (m) => JSON.stringify([fold(m.name), fold(m.cuisine), m.minutes, m.servings, m.method.trim(),
+  m.ingredients.map((g) => [fold(g.name), g.qty, g.unit, g.section])]);
+
+function shortHash(text) {
+  let n = 2166136261;
+  for (let i = 0; i < text.length; i += 1) n = Math.imul(n ^ text.charCodeAt(i), 16777619);
+  return (n >>> 0).toString(36);
+}
+
+// Works out which shared meals to add. Meals already here are never changed:
+// identical ones are skipped, and different versions are added as a copy.
+export function mealsToAdd(existing, incoming) {
+  const ids = new Set(existing.map((m) => m.id));
+  const names = new Set(existing.map((m) => fold(m.name)));
+  const contents = new Set(existing.map(sameAs));
+  const added = [];
+  for (const { rating, ...meal } of incoming) {
+    const content = sameAs(meal);
+    if (contents.has(content)) continue;
+    let { id, name } = meal;
+    // The same version always gets the same ID, so adding a file twice is harmless.
+    if (ids.has(id)) id = `${id.split('~')[0]}~${shortHash(content)}`;
+    if (ids.has(id)) continue;
+    for (let n = 1; names.has(fold(name)); n += 1) name = `${meal.name} (shared${n > 1 ? ` ${n}` : ''})`;
+    ids.add(id);
+    names.add(fold(name));
+    contents.add(content);
+    added.push({ ...meal, id, name });
+  }
+  return added;
+}
+
+// Reads a backup or a file of shared meals (shared is true for those).
 // Returns clean data, or throws an Error whose message can be shown as is.
 export function parseBackup(text) {
   let file;
   try {
     file = JSON.parse(text);
   } catch {
-    throw new Error('This file isn’t a backup, or it’s damaged: it can’t be read.');
+    throw new Error('This isn’t a Meal Planner file, or it’s damaged: it can’t be read.');
   }
   const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  if (!isObject(file) || file.app !== BACKUP_APP || !isObject(file.data)) {
-    throw new Error('This file isn’t a Meal Planner backup.');
+  const shared = isObject(file) && file.app === SHARE_APP;
+  if (!isObject(file) || (file.app !== BACKUP_APP && !shared) || !isObject(file.data)) {
+    throw new Error('This isn’t a Meal Planner file.');
   }
+  if (shared) file.data = { meals: file.data.meals, plan: [], extras: [], ticks: [] };
   if (!Number.isInteger(file.format) || file.format < 1) {
-    throw new Error('This backup is damaged: its format number is missing.');
+    throw new Error('This file is damaged: its format number is missing.');
   }
   if (file.format > BACKUP_FORMAT) {
-    throw new Error('This backup was made by a newer version of the app. Update the app, then try again.');
+    throw new Error('This file was made by a newer version of the app. Update the app, then try again.');
   }
-  const bad = (what) => { throw new Error(`This backup is damaged: ${what}.`); };
+  const bad = (what) => { throw new Error(`This file is damaged: ${what}.`); };
   const list = (name) => (Array.isArray(file.data[name]) ? file.data[name] : bad(`the ${name} list is missing`));
   const str = (v, max, what, required = true) => {
     if (typeof v !== 'string' || v.length > max || (required && !v.trim())) bad(what);
@@ -241,5 +289,5 @@ export function parseBackup(text) {
   }), 'key', 'a ticked item');
 
   const date = new Date(file.exportedAt);
-  return { meals, plan, extras, ticks, exportedAt: Number.isNaN(date.getTime()) ? null : date };
+  return { shared, meals, plan, extras, ticks, exportedAt: Number.isNaN(date.getTime()) ? null : date };
 }

@@ -25,17 +25,21 @@ Updates replace the app's files, not your saved meals or lists.
 
 | File | What's in it |
 | --- | --- |
-| `data.js` | Units, supermarket sections, common ingredients, starter meals, extra meals |
+| `data.js` | Units, supermarket sections, common ingredients, starter meals |
 | `styles.css` | Colours and layout |
 | `index.html`, `app.js` | Screens and buttons |
 | `logic.js` | Adding up, scaling, searching, checking backups |
 | `db.js` | Saving on the phone |
 | `sw.js` | Offline use and updates |
 
-Changing the starter meals only affects new installs. Extra meals are offered on the Meals screen and only added if you tap Add. You can add units and sections, but don't rename or remove them, because saved meals use those names. Read the note in `db.js` before changing how data is stored.
+Changing the starter meals never changes meals already saved. Phones without them are offered them on the Meals screen. You can add units and sections, but don't rename or remove them, because saved meals use those names. Read the note in `db.js` before changing how data is stored.
+
+## Sharing meals
+
+In the **Share** tab, **Share meals** makes a file to send by message. On the other phone, save the file, then tap **Add meals from a file**. Meals are added, never replaced, and nothing passes through this repository.
 
 ## Backups
 
-Use the **Backup** tab to save everything to a file and restore it. Backup files hold your own data, so don't upload them here. `.gitignore` skips them in Git and GitHub Desktop, but **not** on GitHub's drag-and-drop upload page.
+Use the **Share** tab to save everything to a file and restore it. Backup files hold your own data, so don't upload them here. `.gitignore` skips them in Git and GitHub Desktop, but **not** on GitHub's drag-and-drop upload page.
 
 Renaming the repository or the GitHub account changes the app's address. Make a backup first, install from the new address, then restore.
